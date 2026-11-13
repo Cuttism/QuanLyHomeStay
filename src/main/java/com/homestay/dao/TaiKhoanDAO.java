@@ -1,0 +1,150 @@
+package com.homestay.dao;
+
+import java.sql.ResultSet;
+import java.util.ArrayList;
+import java.util.List;
+import com.homestay.entity.TaiKhoan;
+import com.homestay.util.JdbcUtil;
+
+public class TaiKhoanDAO implements CrudDAO<TaiKhoan, Integer> {
+
+    @Override
+    public int create(TaiKhoan entity) {
+        String sql = "INSERT INTO TaiKhoan(username, password, email, trangThai, idVaiTro) VALUES (?, ?, ?, ?, ?)";
+        try {
+            return JdbcUtil.executeUpdate(sql, 
+                    entity.getUsername(), 
+                    entity.getPassword(), 
+                    entity.getEmail(), 
+                    entity.getTrangThai() != null ? entity.getTrangThai() : "Hoạt động", 
+                    entity.getIdVaiTro());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    @Override
+    public int update(TaiKhoan entity) {
+        String sql = "UPDATE TaiKhoan SET username = ?, password = ?, email = ?, trangThai = ?, idVaiTro = ? WHERE idTaiKhoan = ?";
+        try {
+            return JdbcUtil.executeUpdate(sql, 
+                    entity.getUsername(), 
+                    entity.getPassword(), 
+                    entity.getEmail(), 
+                    entity.getTrangThai(), 
+                    entity.getIdVaiTro(),
+                    entity.getIdTaiKhoan());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    @Override
+    public int delete(Integer id) {
+        String sql = "DELETE FROM TaiKhoan WHERE idTaiKhoan = ?";
+        try {
+            return JdbcUtil.executeUpdate(sql, id);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    @Override
+    public List<TaiKhoan> findAll() {
+        List<TaiKhoan> list = new ArrayList<>();
+        String sql = "SELECT * FROM TaiKhoan";
+        try {
+            ResultSet rs = JdbcUtil.executeQuery(sql);
+            while (rs.next()) {
+                TaiKhoan tk = new TaiKhoan(
+                        rs.getInt("idTaiKhoan"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("email"),
+                        rs.getString("trangThai"),
+                        rs.getInt("idVaiTro"));
+                list.add(tk);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    @Override
+    public TaiKhoan findById(Integer id) {
+        TaiKhoan tk = null;
+        String sql = "SELECT * FROM TaiKhoan WHERE idTaiKhoan = ?";
+        try {
+            ResultSet rs = JdbcUtil.executeQuery(sql, id);
+            if (rs.next()) {
+                tk = new TaiKhoan(
+                        rs.getInt("idTaiKhoan"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("email"),
+                        rs.getString("trangThai"),
+                        rs.getInt("idVaiTro"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return tk;
+    }
+
+    // Kiểm tra đăng nhập (theo username & password)
+    public TaiKhoan login(String username, String password) {
+        String sql = "SELECT * FROM TaiKhoan WHERE username = ? AND password = ? AND trangThai = N'Hoạt động'";
+        try {
+            ResultSet rs = JdbcUtil.executeQuery(sql, username, password);
+            if (rs.next()) {
+                return new TaiKhoan(
+                        rs.getInt("idTaiKhoan"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("email"),
+                        rs.getString("trangThai"),
+                        rs.getInt("idVaiTro"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    // Đăng ký tài khoản + khách hàng mới bằng sp_DangKy
+    public int registerCustomer(String username, String password, String email, String hoTen, String sdt, String cccd, String diaChi) {
+        String sql = "{CALL sp_DangKy(?, ?, ?, ?, ?, ?, ?)}";
+        try {
+            return JdbcUtil.executeUpdate(sql, username, password, email, hoTen, sdt, cccd, diaChi);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // Đổi mật khẩu bằng sp_DoiMatKhau
+    public int changePassword(Integer idTaiKhoan, String matKhauCu, String matKhauMoi) {
+        String sql = "{CALL sp_DoiMatKhau(?, ?, ?)}";
+        try {
+            return JdbcUtil.executeUpdate(sql, idTaiKhoan, matKhauCu, matKhauMoi);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+
+    // Khóa / Mở tài khoản bằng sp_KhoaMoTaiKhoan
+    public int updateTrangThai(Integer idTaiKhoan, String trangThai) {
+        String sql = "{CALL sp_KhoaMoTaiKhoan(?, ?)}";
+        try {
+            return JdbcUtil.executeUpdate(sql, idTaiKhoan, trangThai);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+}

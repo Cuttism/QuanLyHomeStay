@@ -1,0 +1,7 @@
+/target/
+/build/
+.classpath
+.project
+.factorypath
+.settings/
+.DS_Store
