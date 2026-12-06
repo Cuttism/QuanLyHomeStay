@@ -69,7 +69,7 @@ jobs:
         run: |
           curl -fsSL "https://archive.apache.org/dist/tomcat/tomcat-11/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz" | tar xz -C "$RUNNER_TEMP"
           TOMCAT_HOME="$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}"
-          rm -rf "$TOMCAT_HOME/webapps/ROOT"
+          rm -rf "$TOMCAT_HOME/webapps/"*
           cp target/QuanLyHomestay_Nhom3.war "$TOMCAT_HOME/webapps/ROOT.war"
           "$TOMCAT_HOME/bin/startup.sh"
           for i in $(seq 1 40); do
