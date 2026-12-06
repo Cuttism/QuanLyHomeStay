@@ -1,5 +1,346 @@
 @charset "UTF-8";
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --pcx-green: #00b14f;
+    --pcx-green-dark: #008f3f;
+    --pcx-green-light: #e6f7ee;
+    --pcx-dark: #0f172a;
+    --pcx-darker: #090d16;
+    --pcx-gray-bg: #f8fafc;
+    --pcx-border: #e2e8f0;
+    --pcx-text: #1e293b;
+    --pcx-muted: #64748b;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--pcx-gray-bg);
+    color: var(--pcx-text);
+    letter-spacing: -0.01em;
+}
 
 a {
     text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+
+/* ===== TOP PROMO BAR (Phong Cách Xanh Style) ===== */
+.pcx-topbar {
+    background-color: var(--pcx-darker);
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.pcx-topbar .highlight {
+    color: #22c55e;
+    font-weight: 700;
+}
+
+/* ===== MAIN NAVBAR ===== */
+.pcx-navbar {
+    background-color: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.85rem 0;
+}
+
+.pcx-brand {
+    font-weight: 800;
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+    color: #ffffff !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.pcx-brand-badge {
+    background: linear-gradient(135deg, #00b14f 0%, #10b981 100%);
+    color: #fff;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px rgba(0, 177, 79, 0.35);
+}
+
+.pcx-brand span.accent {
+    color: #22c55e;
+}
+
+.pcx-navbar .nav-link {
+    color: #e2e8f0 !important;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 0.5rem 1rem !important;
+    border-radius: 8px;
+}
+
+.pcx-navbar .nav-link:hover,
+.pcx-navbar .nav-link.active {
+    color: #22c55e !important;
+    background: rgba(34, 197, 94, 0.1);
+}
+
+/* ===== BUTTONS ===== */
+.btn-pcx {
+    background-color: var(--pcx-green);
+    color: #ffffff !important;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    padding: 0.55rem 1.25rem;
+    transition: all 0.2s ease;
+}
+
+.btn-pcx:hover {
+    background-color: var(--pcx-green-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0, 177, 79, 0.28);
+}
+
+.btn-pcx-dark {
+    background-color: var(--pcx-dark);
+    color: #ffffff !important;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.55rem 1.25rem;
+    border: 1px solid var(--pcx-dark);
+}
+
+.btn-pcx-dark:hover {
+    background-color: var(--pcx-green);
+    border-color: var(--pcx-green);
+}
+
+.btn-pcx-outline {
+    background-color: transparent;
+    color: var(--pcx-dark) !important;
+    font-weight: 600;
+    border: 1.5px solid var(--pcx-border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+}
+
+.btn-pcx-outline:hover,
+.btn-pcx-outline.active {
+    border-color: var(--pcx-green);
+    background-color: var(--pcx-green-light);
+    color: var(--pcx-green-dark) !important;
+}
+
+/* ===== HERO BANNER (Phong Cách Xanh Showcase) ===== */
+.pcx-hero {
+    background: radial-gradient(circle at 85% 20%, rgba(0, 177, 79, 0.28), transparent 45%),
+                linear-gradient(135deg, #090d16 0%, #0f172a 60%, #111827 100%);
+    color: #ffffff;
+    border-bottom: 1px solid var(--pcx-border);
+    position: relative;
+    overflow: hidden;
+}
+
+.pcx-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #4ade80;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+}
+
+/* ===== FILTER BAR & CATEGORY PILLS ===== */
+.pcx-filter-box {
+    background: #ffffff;
+    border: 1px solid var(--pcx-border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.pcx-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--pcx-text);
+    background: #f1f5f9;
+    border: 1px solid transparent;
+}
+
+.pcx-cat-pill:hover {
+    background: var(--pcx-green-light);
+    color: var(--pcx-green-dark);
+}
+
+.pcx-cat-pill.active {
+    background: var(--pcx-dark);
+    color: #ffffff;
+}
+
+/* ===== PRODUCT / ROOM CARD (Phong Cách Xanh Gear Card Style) ===== */
+.pcx-card {
+    background: #ffffff;
+    border: 1px solid var(--pcx-border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.25s ease;
+}
+
+.pcx-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--pcx-green);
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.1);
+}
+
+.pcx-card-img-wrap {
+    position: relative;
+    background: #f1f5f9;
+    overflow: hidden;
+    height: 200px;
+}
+
+.pcx-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.pcx-card:hover .pcx-card-img {
+    transform: scale(1.06);
+}
+
+.pcx-status-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    backdrop-filter: blur(6px);
+}
+
+.pcx-status-available {
+    background: rgba(0, 177, 79, 0.92);
+    color: #ffffff;
+}
+
+.pcx-status-busy {
+    background: rgba(239, 68, 68, 0.92);
+    color: #ffffff;
+}
+
+.pcx-status-maint {
+    background: rgba(100, 116, 139, 0.92);
+    color: #ffffff;
+}
+
+.pcx-code-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+}
+
+.pcx-card-category {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--pcx-green);
+}
+
+.pcx-card-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--pcx-dark);
+}
+
+.pcx-spec-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+}
+
+.pcx-price {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--pcx-dark);
+}
+
+/* ===== PANELS & TABLES ===== */
+.pcx-panel {
+    background: #ffffff;
+    border: 1px solid var(--pcx-border);
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.pcx-panel-header {
+    background: var(--pcx-dark);
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0.9rem 1.25rem;
+}
+
+.pcx-table thead th {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--pcx-border);
+    padding: 0.85rem 1rem;
+}
+
+.pcx-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--pcx-green);
+    box-shadow: 0 0 0 0.2rem rgba(0, 177, 79, 0.15);
+}
+
+/* ===== FOOTER ===== */
+.pcx-footer {
+    background-color: var(--pcx-darker);
+    color: #94a3b8;
+    border-top: 1px solid rgba(255,255,255,0.08);
 }

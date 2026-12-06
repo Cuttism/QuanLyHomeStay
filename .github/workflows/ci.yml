@@ -1,0 +1,96 @@
+name: CI - Homestay Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      group:
+        description: 'Nhóm test Selenium cần chạy (smoke hoặc ui = toàn bộ)'
+        type: choice
+        options: [ smoke, ui ]
+        default: smoke
+
+jobs:
+  unit-tests:
+    name: JUnit (unit + controller)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Chạy JUnit
+        run: mvn -B test
+      - name: Upload báo cáo JUnit (Surefire)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-surefire-report
+          path: target/surefire-reports/
+
+  ui-tests:
+    name: Selenium (${{ github.event.inputs.group || 'smoke' }})
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    env:
+      TOMCAT_VERSION: '11.0.10'
+      MSSQL_SA_PASSWORD: 'Homestay#CI2026'   # mật khẩu tạm của container CI, không dùng cho môi trường thật
+      DB_URL: 'jdbc:sqlserver://localhost:1433;database=HomestayDB;encrypt=false;trustServerCertificate=true'
+      DB_USER: 'sa'
+      DB_PASSWORD: 'Homestay#CI2026'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Khởi động SQL Server và nạp HomestayDB.sql
+        run: |
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$MSSQL_SA_PASSWORD" \
+            -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          SQLCMD="/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -C"
+          for i in $(seq 1 30); do
+            docker exec mssql $SQLCMD -Q "SELECT 1" && break || sleep 3
+          done
+          docker cp HomestayDB.sql mssql:/tmp/HomestayDB.sql
+          docker exec mssql $SQLCMD -f 65001 -b -i /tmp/HomestayDB.sql
+
+      - name: Build file WAR
+        run: mvn -B -DskipTests package
+
+      - name: Cài Tomcat 11 và deploy ứng dụng
+        run: |
+          curl -fsSL "https://archive.apache.org/dist/tomcat/tomcat-11/v${TOMCAT_VERSION}/bin/apache-tomcat-${TOMCAT_VERSION}.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          TOMCAT_HOME="$RUNNER_TEMP/apache-tomcat-${TOMCAT_VERSION}"
+          rm -rf "$TOMCAT_HOME/webapps/ROOT"
+          cp target/QuanLyHomestay_Nhom3.war "$TOMCAT_HOME/webapps/ROOT.war"
+          "$TOMCAT_HOME/bin/startup.sh"
+          for i in $(seq 1 40); do
+            curl -fs http://localhost:8080/home > /dev/null && break || sleep 3
+          done
+
+      - name: Chạy Selenium
+        run: mvn -B test -P${{ github.event.inputs.group || 'smoke' }} -Dbase.url=http://localhost:8080 -Dheadless=true
+
+      - name: Upload Extent Report và Surefire report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-reports
+          path: |
+            target/extent-report/
+            target/surefire-reports/
+
+      - name: Upload log Tomcat khi lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tomcat-logs
+          path: ${{ runner.temp }}/apache-tomcat-${{ env.TOMCAT_VERSION }}/logs/

@@ -115,6 +115,42 @@ public class TaiKhoanDAO implements CrudDAO<TaiKhoan, Integer> {
         return null;
     }
 
+    // Lab4 - Bài 3: lấy thông tin tài khoản qua email
+    public TaiKhoan findByEmail(String email) {
+        return findOne("SELECT * FROM TaiKhoan WHERE email = ?", email);
+    }
+
+    // Lấy thông tin tài khoản qua username
+    public TaiKhoan findByUsername(String username) {
+        return findOne("SELECT * FROM TaiKhoan WHERE username = ?", username);
+    }
+
+    /** Đăng nhập bằng email hoặc username: có ký tự '@' thì coi là email */
+    public TaiKhoan findByEmailOrUsername(String login) {
+        if (login == null || login.isBlank()) {
+            return null;
+        }
+        return login.contains("@") ? findByEmail(login.trim()) : findByUsername(login.trim());
+    }
+
+    private TaiKhoan findOne(String sql, Object... args) {
+        try {
+            ResultSet rs = JdbcUtil.executeQuery(sql, args);
+            if (rs.next()) {
+                return new TaiKhoan(
+                        rs.getInt("idTaiKhoan"),
+                        rs.getString("username"),
+                        rs.getString("password"),
+                        rs.getString("email"),
+                        rs.getString("trangThai"),
+                        rs.getInt("idVaiTro"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
     // Đăng ký tài khoản + khách hàng mới bằng sp_DangKy
     public int registerCustomer(String username, String password, String email, String hoTen, String sdt, String cccd, String diaChi) {
         String sql = "{CALL sp_DangKy(?, ?, ?, ?, ?, ?, ?)}";

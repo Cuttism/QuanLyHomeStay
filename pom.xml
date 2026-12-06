@@ -10,9 +10,13 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
-        <maven.compiler.release>25</maven.compiler.release>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
+        <!-- Mặc định "mvn test" chỉ chạy unit test (loại nhóm ui). Dùng profile -Psmoke hoặc -Pui để chạy Selenium -->
+        <excludedGroups>ui</excludedGroups>
+        <headless>false</headless>
+        <base.url>http://localhost:8080/QuanLyHomestay_Nhom3</base.url>
     </properties>
 
     <dependencies>
@@ -50,6 +54,34 @@
             <version>1.18.48</version>
             <scope>provided</scope>
         </dependency>
+
+        <!-- 5. Kiểm thử: JUnit 5 + Mockito (Y3) -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-core</artifactId>
+            <version>5.20.0</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 6. Selenium WebDriver + Extent Report (Y4, Y5) -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <version>4.27.0</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.aventstack</groupId>
+            <artifactId>extentreports</artifactId>
+            <version>5.1.2</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -60,7 +92,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.13.0</version>
                 <configuration>
-                    <release>25</release>
+                    <release>21</release>
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
@@ -78,6 +110,38 @@
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
+                <configuration>
+                    <!-- Mockito/ByteBuddy chạy được với class Java 25 -->
+                    <argLine>-Dnet.bytebuddy.experimental=true</argLine>
+                    <systemPropertyVariables>
+                        <base.url>${base.url}</base.url>
+                        <headless>${headless}</headless>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- mvn test -Psmoke : chỉ chạy các test gắn @Tag("smoke") (unit + Selenium) -->
+        <profile>
+            <id>smoke</id>
+            <properties>
+                <groups>smoke</groups>
+                <excludedGroups>none</excludedGroups>
+            </properties>
+        </profile>
+        <!-- mvn test -Pui : chạy toàn bộ test Selenium (@Tag("ui")) -->
+        <profile>
+            <id>ui</id>
+            <properties>
+                <groups>ui</groups>
+                <excludedGroups>none</excludedGroups>
+            </properties>
+        </profile>
+    </profiles>
 </project>
